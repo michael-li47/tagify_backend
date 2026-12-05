@@ -32,3 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 .worktrees/
+
+# Local environment. SPRING_DATASOURCE_PASSWORD and anything else secret is
+# supplied through the environment, never committed.
+.env
+.env.local
