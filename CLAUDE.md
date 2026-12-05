@@ -52,9 +52,18 @@ Playlist entity, and no endpoint that reads or writes one.
 - `configs/CorsConfig.java` registers a *second* CORS source allowing all origins,
   methods, and headers, conflicting with `SecurityConfig`. Delete it; keep
   `SecurityConfig`'s.
-- `src/main/resources/application.properties` has a plaintext `spring.datasource.password`
-  committed to this public repo. The fix is to rotate it and delete the line entirely —
-  Spring Boot's relaxed binding reads `SPRING_DATASOURCE_PASSWORD` from the environment.
+- `spring.datasource.password` in `application.properties` is a non-defaulted
+  `${SPRING_DATASOURCE_PASSWORD}` placeholder, so the password comes from that
+  environment variable and a missing value fails fast at startup with a message naming
+  the variable. It is currently set at **User** scope on this machine, not Machine
+  scope, so a shell or IDE that was already running when it was set will not see it and
+  needs restarting. The old password is still in git history (commit `e92f76e`,
+  "initial", an ancestor of `main`) and this repo is public; that was accepted
+  deliberately — the credential was **rotated**, which is the fix, rather than
+  rewriting history. This is not an open problem. A stale
+  `target/classes/application.properties` can still hold the old, now-rejected
+  password; `./mvnw clean` clears it. A `java -jar` run or an IDE config that skips
+  resource copying can otherwise fail auth with a misleading error.
 - `pom.xml` pins `spring-boot-starter-security` to **3.3.4** against a **3.4.2** parent,
   overriding the managed version. It also carries both `gson` and Jackson, a legacy
   `javax.json-api`, a redundant `provided` `jakarta.servlet-api`, and an unused
